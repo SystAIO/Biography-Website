@@ -68,6 +68,7 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [psychCounts, setPsychCounts] = useState<{ total: number; in_progress: number; submitted: number } | null>(null);
   const { toast, dismissToast } = useToast();
 
   useEffect(() => {
@@ -78,6 +79,9 @@ export default function AdminDashboardPage() {
       .then((data) => { if (active) setStats(data); })
       .catch((err: Error) => { if (active) setError(err.message || "Could not load the dashboard."); })
       .finally(() => { if (active) setLoading(false); });
+    api<{ counts: { total: number; in_progress: number; submitted: number } }>("/admin/psychometric")
+      .then((data) => { if (active) setPsychCounts(data.counts); })
+      .catch(() => {});
     return () => { active = false; };
   }, [reloadKey]);
 
@@ -224,6 +228,18 @@ export default function AdminDashboardPage() {
                 )}
               </section>
             </div>
+
+            <section className="card mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <h2 className="text-[20px]">Psychometric tests</h2>
+                <p className="mt-1 text-[13px] text-muted">
+                  {psychCounts
+                    ? `${psychCounts.submitted} completed · ${psychCounts.in_progress} in progress · ${psychCounts.total} total attempts`
+                    : "Optional Big Five + aptitude assessments submitted by users."}
+                </p>
+              </div>
+              <Link href="/admin/psychometric" className="btn btn-outline btn-sm shrink-0">Review results</Link>
+            </section>
           </>
         )}
       </AdminShell>

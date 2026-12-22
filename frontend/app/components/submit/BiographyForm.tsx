@@ -56,6 +56,7 @@ const sections = [
   { id: "awards", label: "Awards and publications" },
   { id: "skills", label: "Skills and interests" },
   { id: "social", label: "Social and media" },
+  { id: "psychometric", label: "Psychometric test" },
 ];
 
 const socialPlatforms = [
@@ -193,6 +194,7 @@ export default function BiographyForm({ id }: { id?: string }) {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [submitting, setSubmitting] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [psychStatus, setPsychStatus] = useState<"none" | "in_progress" | "submitted">("none");
 
   const formRef = useRef(form);
   const hobbiesRef = useRef(hobbies);
@@ -207,6 +209,13 @@ export default function BiographyForm({ id }: { id?: string }) {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+  useEffect(() => {
+    api<{ attempt: { status: string } | null }>("/psychometric/attempt")
+      .then((data) => {
+        if (data.attempt) setPsychStatus(data.attempt.status as "in_progress" | "submitted");
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -816,6 +825,29 @@ export default function BiographyForm({ id }: { id?: string }) {
                     placeholder="https://youtube.com/watch?v=…"
                     className="sm:col-span-2"
                   />
+                </div>
+              </section>
+
+              {/* 7 — Psychometric test (optional, never blocks biography submission) */}
+              <section id="psychometric" className="card card-pad mt-6 scroll-mt-24">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="font-serif text-[24px]">Psychometric test</h2>
+                    <p className="mt-1 text-[13px] text-muted">
+                      Optional career-guidance assessment: 50 personality items and a 30-minute aptitude test.
+                      Your results are private to you and the admin, and do not affect biography approval.
+                    </p>
+                    <p className="mt-2 text-[12px] font-medium text-ember">
+                      {psychStatus === "submitted"
+                        ? "Completed — view your results"
+                        : psychStatus === "in_progress"
+                          ? "In progress — resume where you left off"
+                          : "Not started"}
+                    </p>
+                  </div>
+                  <Link href="/dashboard/psychometric" className="btn btn-outline shrink-0">
+                    {psychStatus === "submitted" ? "View results" : psychStatus === "in_progress" ? "Resume test" : "Open test"}
+                  </Link>
                 </div>
               </section>
 

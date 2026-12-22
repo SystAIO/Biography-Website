@@ -13,6 +13,7 @@ const nav = [
   { href: "/admin/biographies?status=PENDING", label: "Pending approvals" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/psychometric", label: "Psychometric tests" },
 ];
 
 export default function AdminShell({ children, title, subtitle, actions }: {

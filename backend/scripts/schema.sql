@@ -158,3 +158,54 @@ CREATE TABLE IF NOT EXISTS biography_views (
   view_date    DATE NOT NULL DEFAULT CURRENT_DATE,
   PRIMARY KEY (biography_id, visitor_key, view_date)
 );
+
+-- ============================================================================
+-- Psychometric test (additive only — no existing table is altered or dropped)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS psychometric_personality_questions (
+  id            SERIAL PRIMARY KEY,
+  item_number   INTEGER NOT NULL UNIQUE CHECK (item_number BETWEEN 1 AND 50),
+  trait         TEXT NOT NULL CHECK (trait IN
+                  ('extraversion','agreeableness','conscientiousness','emotional_stability','intellect')),
+  text          TEXT NOT NULL,
+  key_direction INTEGER NOT NULL CHECK (key_direction IN (1, -1))
+);
+
+CREATE TABLE IF NOT EXISTS psychometric_aptitude_questions (
+  id            SERIAL PRIMARY KEY,
+  code          TEXT NOT NULL UNIQUE,
+  section       TEXT NOT NULL CHECK (section IN ('logical','numerical','verbal')),
+  position      INTEGER NOT NULL,
+  question      TEXT NOT NULL,
+  options       JSONB NOT NULL,
+  correct_index INTEGER NOT NULL CHECK (correct_index BETWEEN 0 AND 3),
+  is_sample     BOOLEAN NOT NULL DEFAULT true,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT aptitude_four_options CHECK (jsonb_typeof(options) = 'array' AND jsonb_array_length(options) = 4)
+);
+
+CREATE TABLE IF NOT EXISTS psychometric_attempts (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id             UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  status              TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress','submitted')),
+  consent_at          TIMESTAMPTZ,
+  aptitude_started_at TIMESTAMPTZ,
+  aptitude_expires_at TIMESTAMPTZ,
+  submitted_at        TIMESTAMPTZ,
+  personality_answers JSONB NOT NULL DEFAULT '{}'::jsonb,
+  aptitude_answers    JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS psychometric_results (
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  attempt_id         UUID NOT NULL UNIQUE REFERENCES psychometric_attempts(id) ON DELETE CASCADE,
+  user_id            UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  personality_scores JSONB,
+  personality_complete BOOLEAN NOT NULL DEFAULT false,
+  aptitude_scores    JSONB,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);

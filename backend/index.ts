@@ -36,6 +36,8 @@ import adminBiographies from "./routes/admin/biographies";
 import adminReview from "./routes/admin/review";
 import adminCategories from "./routes/admin/categories";
 import adminUsers from "./routes/admin/users";
+import psychometric from "./routes/psychometric";
+import adminPsychometric from "./routes/admin/psychometric";
 
 import upload from "./routes/upload";
 import devEmails from "./routes/dev/emails";
@@ -87,6 +89,10 @@ app.use("/api/admin/biographies", adminBiographies);
 app.use("/api/admin/biographies", adminReview);
 app.use("/api/admin/categories", adminCategories);
 app.use("/api/admin/users", adminUsers);
+app.use("/api/admin/psychometric", adminPsychometric);
+
+// Psychometric test (optional, linked to the signed-in user)
+app.use("/api/psychometric", psychometric);
 
 // Uploads
 app.use("/api/upload", upload);
